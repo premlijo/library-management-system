@@ -38,15 +38,15 @@ router.get('/current', authenticateToken, (req, res) => {
     record => record.userId === req.user.userId && record.status === 'BORROWED'
   );
   
-  const result = userRecords.map(record => ({
+  const currentBorrows = userRecords.map(record => ({
     ...record,
     book: mockBooks.find(b => b.id === record.bookId) || { id: record.bookId, title: 'Unknown Book' }
   }));
   
-  res.json(result);
+  res.json({ currentBorrows });
 });
 
-// Borrow a book
+// Borrow a book (legacy endpoint)
 router.post('/', authenticateToken, (req, res) => {
   const { bookId, dueDate } = req.body;
   
@@ -93,7 +93,55 @@ router.post('/', authenticateToken, (req, res) => {
   });
 });
 
-// Return a book
+// Borrow a book (frontend expected endpoint)
+router.post('/borrow/:bookId', authenticateToken, (req, res) => {
+  const bookId = parseInt(req.params.bookId);
+  const { dueDays } = req.body;
+  
+  const book = mockBooks.find(b => b.id === bookId);
+  
+  if (!book) {
+    return res.status(404).json({ error: 'Book not found' });
+  }
+  
+  if (book.availableCopies <= 0) {
+    return res.status(400).json({ error: 'Book not available' });
+  }
+  
+  // Check if user already borrowed this book
+  const existingBorrow = mockBorrowedRecords.find(
+    record => record.userId === req.user.userId && 
+              record.bookId === bookId && 
+              record.status === 'BORROWED'
+  );
+  
+  if (existingBorrow) {
+    return res.status(400).json({ error: 'You already borrowed this book' });
+  }
+  
+  // Create borrow record
+  const borrowRecord = {
+    id: mockBorrowedRecords.length + 1,
+    userId: req.user.userId,
+    bookId: bookId,
+    borrowDate: new Date().toISOString(),
+    dueDate: new Date(Date.now() + (dueDays || 14) * 24 * 60 * 60 * 1000).toISOString(),
+    returnDate: null,
+    status: 'BORROWED'
+  };
+  
+  mockBorrowedRecords.push(borrowRecord);
+  
+  // Decrease available copies
+  book.availableCopies--;
+  
+  res.status(201).json({
+    ...borrowRecord,
+    book
+  });
+});
+
+// Return a book (frontend expected endpoint)
 router.post('/:id/return', authenticateToken, (req, res) => {
   const borrowId = parseInt(req.params.id);
   
@@ -122,6 +170,34 @@ router.post('/:id/return', authenticateToken, (req, res) => {
   res.json({
     ...borrowRecord,
     book: book || { id: borrowRecord.bookId, title: 'Unknown Book' }
+  });
+});
+
+// Get my borrows with pagination
+router.get('/my-borrows', authenticateToken, (req, res) => {
+  const userRecords = mockBorrowedRecords.filter(
+    record => record.userId === req.user.userId
+  );
+  
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 10;
+  const startIndex = (page - 1) * limit;
+  const endIndex = startIndex + limit;
+  const paginatedRecords = userRecords.slice(startIndex, endIndex);
+  
+  const borrowRecords = paginatedRecords.map(record => ({
+    ...record,
+    book: mockBooks.find(b => b.id === record.bookId) || { id: record.bookId, title: 'Unknown Book' }
+  }));
+  
+  res.json({
+    borrowRecords,
+    pagination: {
+      page,
+      limit,
+      total: userRecords.length,
+      pages: Math.ceil(userRecords.length / limit)
+    }
   });
 });
 

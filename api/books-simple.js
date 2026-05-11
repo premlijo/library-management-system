@@ -61,13 +61,41 @@ const authenticateToken = (req, res, next) => {
 
 // Get all books
 router.get('/', authenticateToken, (req, res) => {
-  res.json(mockBooks);
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 10;
+  const startIndex = (page - 1) * limit;
+  const endIndex = startIndex + limit;
+  const paginatedBooks = mockBooks.slice(startIndex, endIndex);
+  
+  res.json({
+    books: paginatedBooks,
+    pagination: {
+      page,
+      limit,
+      total: mockBooks.length,
+      pages: Math.ceil(mockBooks.length / limit)
+    }
+  });
 });
 
 // Get available books
 router.get('/available/list', authenticateToken, (req, res) => {
   const availableBooks = mockBooks.filter(book => book.availableCopies > 0);
-  res.json(availableBooks);
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 100;
+  const startIndex = (page - 1) * limit;
+  const endIndex = startIndex + limit;
+  const paginatedBooks = availableBooks.slice(startIndex, endIndex);
+  
+  res.json({
+    books: paginatedBooks,
+    pagination: {
+      page,
+      limit,
+      total: availableBooks.length,
+      pages: Math.ceil(availableBooks.length / limit)
+    }
+  });
 });
 
 // Get book by ID
