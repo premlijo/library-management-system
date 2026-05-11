@@ -10,10 +10,10 @@ console.log('=== Server Starting ===');
 console.log('DATABASE_URL loaded:', process.env.DATABASE_URL ? 'SET' : 'NOT SET');
 console.log('JWT_SECRET loaded:', process.env.JWT_SECRET ? 'SET' : 'NOT SET');
 
-const authRoutes = require('../routes/auth');
-const bookRoutes = require('../routes/books');
-const borrowRoutes = require('../routes/borrow');
-const adminRoutes = require('../routes/admin');
+const authRoutes = require('../src/routes/auth');
+const bookRoutes = require('../src/routes/books');
+const borrowRoutes = require('../src/routes/borrow');
+const adminRoutes = require('../src/routes/admin');
 
 const app = express();
 
