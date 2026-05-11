@@ -2,10 +2,14 @@
   "version": 2,
   "builds": [
     {
-      "src": "server/package.json",
-      "use": "@vercel/node",
+      "src": "server/src/server.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "client/package.json",
+      "use": "@vercel/static-build",
       "config": {
-        "buildCommand": "cd server && npm run build && cd ../client && npm run build"
+        "distDir": "dist"
       }
     }
   ],
@@ -16,7 +20,7 @@
     },
     {
       "src": "/(.*)",
-      "dest": "/client/dist"
+      "dest": "/client/$1"
     }
   ],
   "env": {
