@@ -10,8 +10,11 @@ const adminRoutes = require('./routes/admin');
 
 const app = express();
 
+// Allow all origins in production
 app.use(cors({
-  origin: "http://localhost:5173",
+  origin: process.env.NODE_ENV === 'production' 
+    ? true 
+    : "http://localhost:5173",
   credentials: true
 }));
 
@@ -26,8 +29,13 @@ app.get("/", (req, res) => {
    res.send("Library Management System API Running");
 });
 
-const PORT = process.env.PORT || 5001;
+// Export for Vercel
+module.exports = app;
 
-app.listen(PORT, () => {
-   console.log(`Server running on port ${PORT}`);
-});
+// Only listen in development
+if (process.env.NODE_ENV !== 'production') {
+  const PORT = process.env.PORT || 5001;
+  app.listen(PORT, () => {
+     console.log(`Server running on port ${PORT}`);
+  });
+}
