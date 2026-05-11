@@ -5,6 +5,10 @@ const dotenv = require('dotenv');
 // Load environment variables
 dotenv.config();
 
+// Debug environment variables
+console.log('DATABASE_URL loaded:', process.env.DATABASE_URL ? 'SET' : 'NOT SET');
+console.log('JWT_SECRET loaded:', process.env.JWT_SECRET ? 'SET' : 'NOT SET');
+
 // Import routes
 const authRoutes = require('../server/src/routes/auth');
 const bookRoutes = require('../server/src/routes/books');
