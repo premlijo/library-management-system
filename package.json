@@ -1,0 +1,11 @@
+{
+  "name": "library-management-system",
+  "version": "1.0.0",
+  "description": "Library Management System with React frontend and Express backend",
+  "scripts": {
+    "build": "cd server && npm install && npx prisma generate && cd ../client && npm install && npm run build",
+    "vercel-build": "cd server && npm install && npx prisma generate"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

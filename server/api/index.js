@@ -1,12 +1,19 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
+
+// Load environment variables
+dotenv.config();
+
+// Debug environment variables
+console.log('=== Server Starting ===');
+console.log('DATABASE_URL loaded:', process.env.DATABASE_URL ? 'SET' : 'NOT SET');
+console.log('JWT_SECRET loaded:', process.env.JWT_SECRET ? 'SET' : 'NOT SET');
+
 const authRoutes = require('../routes/auth');
 const bookRoutes = require('../routes/books');
 const borrowRoutes = require('../routes/borrow');
 const adminRoutes = require('../routes/admin');
-
-dotenv.config();
 
 const app = express();
 
