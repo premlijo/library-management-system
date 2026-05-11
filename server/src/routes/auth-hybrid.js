@@ -133,8 +133,10 @@ router.post('/login', async (req, res) => {
     }
 
     // Check password
+    console.log("Input password:", password);
+    console.log("Stored hash:", user.password);
     const isMatch = await bcrypt.compare(password, user.password);
-    console.log("Password match:", isMatch);
+    console.log("Password match result:", isMatch);
 
     if (!isMatch) {
       return res.status(400).json({ message: 'Invalid credentials' });
