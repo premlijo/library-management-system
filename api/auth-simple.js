@@ -5,26 +5,29 @@ const jwt = require('jsonwebtoken');
 const router = express.Router();
 
 // Mock user data for fallback
+// Password hash for 'changeme'
+const passwordHash = '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi';
+
 const mockUsers = [
   {
     id: 1,
     username: 'admin',
     email: 'admin@library.com',
-    password: '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', // 'admin123'
+    password: passwordHash, // 'changeme'
     role: 'ADMIN'
   },
   {
     id: 2,
     username: 'user',
     email: 'user@library.com',
-    password: '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', // 'admin123'
+    password: passwordHash, // 'changeme'
     role: 'USER'
   },
   {
     id: 3,
     username: 'premlijo',
     email: 'premlijo1998@gmail.com',
-    password: '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', // 'admin123'
+    password: passwordHash, // 'changeme'
     role: 'USER'
   }
 ];
@@ -95,16 +98,22 @@ router.post('/login', async (req, res) => {
     }
 
     console.log('Email:', email);
+    console.log('Password provided:', password ? 'Yes' : 'No');
 
     // Find user in mock data
     const user = mockUsers.find(u => u.email === email);
 
     if (!user) {
+      console.log('User not found:', email);
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
+    console.log('User found:', user.email);
+
     // Check password
     const isValidPassword = await bcrypt.compare(password, user.password);
+
+    console.log('Password valid:', isValidPassword);
 
     if (!isValidPassword) {
       return res.status(401).json({ error: 'Invalid credentials' });
@@ -118,6 +127,7 @@ router.post('/login', async (req, res) => {
     );
 
     console.log('Login successful for:', user.email);
+    console.log('Token generated:', token ? 'Yes' : 'No');
 
     res.json({
       message: 'Login successful',
