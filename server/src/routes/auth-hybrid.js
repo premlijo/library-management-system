@@ -34,8 +34,12 @@ const mockUsers = [
 let prisma = null;
 try {
   prisma = require('../config/database');
+  if (!prisma) {
+    console.log('Database is null, using mock data');
+  }
 } catch (e) {
-  console.log('Database not available, using mock data');
+  console.log('Database not available, using mock data:', e.message);
+  prisma = null;
 }
 
 // Register

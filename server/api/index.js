@@ -1,14 +1,21 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const path = require('path');
 
-// Load environment variables
-dotenv.config();
+// Load environment variables from server/.env
+dotenv.config({ path: path.join(__dirname, '..', '.env') });
+
+// Fallback values for Vercel environment
+if (!process.env.JWT_SECRET) {
+  process.env.JWT_SECRET = 'library-management-jwt-secret-2026-production';
+}
 
 // Debug environment variables
 console.log('=== Server Starting ===');
 console.log('DATABASE_URL loaded:', process.env.DATABASE_URL ? 'SET' : 'NOT SET');
 console.log('JWT_SECRET loaded:', process.env.JWT_SECRET ? 'SET' : 'NOT SET');
+console.log('NODE_ENV:', process.env.NODE_ENV);
 
 const authRoutes = require('../src/routes/auth-hybrid');
 const bookRoutes = require('../src/routes/books');
