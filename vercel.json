@@ -1,16 +1,26 @@
 {
   "version": 2,
-  "buildCommand": "cd server && npm install && npx prisma generate && cd ../client && NODE_ENV=development npm install && npm run build",
-  "outputDirectory": "client/dist",
-  "framework": null,
-  "rewrites": [
+  "builds": [
     {
-      "source": "/api/(.*)",
-      "destination": "/server/api/index.js"
+      "src": "server/api/index.js",
+      "use": "@vercel/node"
     },
     {
-      "source": "/(.*)",
-      "destination": "/client/$1"
+      "src": "client/package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "dist"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "/server/api/index.js"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/client/$1"
     }
   ],
   "env": {
