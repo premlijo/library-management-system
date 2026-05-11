@@ -3,10 +3,13 @@ const cors = require('cors');
 const dotenv = require('dotenv');
 const path = require('path');
 
-// Load environment variables from server/.env
-dotenv.config({ path: path.join(__dirname, '..', '.env') });
+// Only load .env file in development
+// In production (Vercel), environment variables are injected directly
+if (process.env.NODE_ENV !== 'production') {
+  dotenv.config({ path: path.join(__dirname, '..', '.env') });
+}
 
-// Fallback values for Vercel environment
+// Fallback values if env vars are not set
 if (!process.env.JWT_SECRET) {
   process.env.JWT_SECRET = 'library-management-jwt-secret-2026-production';
 }
