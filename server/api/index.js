@@ -21,8 +21,8 @@ console.log('JWT_SECRET loaded:', process.env.JWT_SECRET ? 'SET' : 'NOT SET');
 console.log('NODE_ENV:', process.env.NODE_ENV);
 
 const authRoutes = require('../src/routes/auth-hybrid');
-const bookRoutes = require('../src/routes/books');
-const borrowRoutes = require('../src/routes/borrow');
+const bookRoutes = require('../src/routes/books-hybrid');
+const borrowRoutes = require('../src/routes/borrow-hybrid');
 const adminRoutes = require('../src/routes/admin');
 
 const app = express();
