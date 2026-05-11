@@ -5,27 +5,27 @@ const jwt = require('jsonwebtoken');
 const router = express.Router();
 
 // Mock users as fallback when database is unavailable
-// Password for all: 'changeme' (bcrypt hashed)
+// Password for all: 'changeme' (bcrypt hashed with 10 salt rounds)
 const mockUsers = [
   {
     id: 1,
     name: 'Admin User',
     email: 'admin@library.com',
-    password: '$2a$10$vPq7jCgqDeN6.PHOvYMBYOEKr0KPyvJnCZVOjClqKbp1FHHYx8mQe', // 'changeme'
+    password: '$2b$10$wg9SJWRQCtLfWesQM5inDuMXGhhpUxpSkPli/ZAdbGWBWkAOK1Pga', // 'changeme'
     role: 'ADMIN'
   },
   {
     id: 2,
     name: 'Test User',
     email: 'user@library.com',
-    password: '$2a$10$vPq7jCgqDeN6.PHOvYMBYOEKr0KPyvJnCZVOjClqKbp1FHHYx8mQe', // 'changeme'
+    password: '$2b$10$wg9SJWRQCtLfWesQM5inDuMXGhhpUxpSkPli/ZAdbGWBWkAOK1Pga', // 'changeme'
     role: 'USER'
   },
   {
     id: 3,
     name: 'Prem Lijo',
     email: 'premlijo1998@gmail.com',
-    password: '$2a$10$vPq7jCgqDeN6.PHOvYMBYOEKr0KPyvJnCZVOjClqKbp1FHHYx8mQe', // 'changeme'
+    password: '$2b$10$wg9SJWRQCtLfWesQM5inDuMXGhhpUxpSkPli/ZAdbGWBWkAOK1Pga', // 'changeme'
     role: 'USER'
   }
 ];
