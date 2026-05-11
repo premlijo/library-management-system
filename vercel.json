@@ -2,10 +2,17 @@
   "version": 2,
   "builds": [
     {
-      "src": "vercel-build.sh",
+      "src": "server/package.json",
+      "use": "@vercel/node",
+      "config": {
+        "buildCommand": "cd server && npm install && npx prisma generate"
+      }
+    },
+    {
+      "src": "client/package.json",
       "use": "@vercel/static-build",
       "config": {
-        "distDir": "client/dist"
+        "distDir": "dist"
       }
     }
   ],
