@@ -3,13 +3,10 @@
   "builds": [
     {
       "src": "server/package.json",
-      "use": "@vercel/node",
-      "config": {
-        "buildCommand": "cd server && npm install && npx prisma generate"
-      }
+      "use": "@vercel/node"
     },
     {
-      "src": "client/package.json",
+      "src": "client/package.json", 
       "use": "@vercel/static-build",
       "config": {
         "distDir": "dist"
