@@ -15,7 +15,8 @@ import { fetchAdminBorrows } from '../../store/slices/adminSlice';
 
 const AdminBorrows = () => {
   const dispatch = useDispatch();
-  const { borrows = [], loading, error, pagination } = useSelector((state) => state.admin);
+  const admin = useSelector((state) => state.admin);
+  const { borrows = [], loading, error, pagination } = admin;
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
 
