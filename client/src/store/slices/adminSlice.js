@@ -94,9 +94,27 @@ export const fetchAdminData = createAsyncThunk(
   }
 );
 
+export const fetchAdminBorrows = createAsyncThunk(
+  'admin/fetchAdminBorrows',
+  async (params, { rejectWithValue }) => {
+    try {
+      const token = localStorage.getItem('token');
+      if (token) {
+        api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+      }
+      const queryString = new URLSearchParams(params).toString();
+      const response = await api.get(`/admin/borrows?${queryString}`);
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to fetch borrows');
+    }
+  }
+);
+
 // Initial state
 const initialState = {
   users: [],
+  borrows: [],
   loading: false,
   error: null,
   stats: null,
@@ -192,7 +210,22 @@ const adminSlice = createSlice({
       .addCase(fetchAdminData.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
-      });
+      })
+      // Fetch admin borrows
+      .addCase(fetchAdminBorrows.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchAdminBorrows.fulfilled, (state, action) => {
+        state.loading = false;
+        state.borrows = action.payload.borrows;
+        state.pagination = action.payload.pagination;
+        state.error = null;
+      })
+      .addCase(fetchAdminBorrows.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
   },
 });
 

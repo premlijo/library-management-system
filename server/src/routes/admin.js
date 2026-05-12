@@ -330,4 +330,59 @@ router.put('/users/:id/reset-password', auth, adminAuth, async (req, res) => {
   }
 });
 
+// Get all borrows (Admin only)
+router.get('/borrows', auth, adminAuth, async (req, res) => {
+  try {
+    const { page = 1, limit = 10, search, status } = req.query;
+    const skip = (page - 1) * limit;
+
+    const where = {};
+    if (search) {
+      where.OR = [
+        { user: { name: { contains: search, mode: 'insensitive' } } },
+        { user: { email: { contains: search, mode: 'insensitive' } } },
+        { book: { title: { contains: search, mode: 'insensitive' } } },
+        { book: { author: { contains: search, mode: 'insensitive' } } }
+      ];
+    }
+    if (status) {
+      where.status = status.toUpperCase();
+    }
+
+    const [borrows, total] = await Promise.all([
+      prisma.borrowedRecord.findMany({
+        where,
+        skip: parseInt(skip),
+        take: parseInt(limit),
+        include: {
+          user: {
+            select: { id: true, name: true, email: true }
+          },
+          book: {
+            select: { id: true, title: true, author: true, isbn: true }
+          }
+        },
+        orderBy: [
+          { borrowedAt: { sort: 'desc', nulls: 'last' } },
+          { createdAt: 'desc' }
+        ]
+      }),
+      prisma.borrowedRecord.count({ where })
+    ]);
+
+    res.json({
+      borrows,
+      pagination: {
+        page: parseInt(page),
+        limit: parseInt(limit),
+        total,
+        pages: Math.ceil(total / limit)
+      }
+    });
+  } catch (error) {
+    console.error('Admin borrows error:', error);
+    res.status(500).json({ message: 'Failed to fetch borrows' });
+  }
+});
+
 module.exports = router;

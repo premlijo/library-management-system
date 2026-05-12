@@ -12,6 +12,7 @@ import BookDetail from './pages/BookDetail';
 import MyBorrows from './pages/MyBorrows';
 import AdminDashboard from './pages/Admin/AdminDashboard';
 import UserManagement from './pages/Admin/UserManagement';
+import AdminBorrows from './pages/Admin/AdminBorrows';
 import './styles/global.css';
 
 // Protected Route Component
@@ -135,6 +136,14 @@ const AppContent = () => {
               element={
                 <ProtectedRoute>
                   <UserManagement />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/borrows"
+              element={
+                <ProtectedRoute>
+                  <AdminBorrows />
                 </ProtectedRoute>
               }
             />
