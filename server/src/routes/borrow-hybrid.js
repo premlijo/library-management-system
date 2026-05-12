@@ -77,7 +77,7 @@ router.get('/my-borrows', auth, async (req, res) => {
             include: { book: true },
             skip: (page - 1) * limit,
             take: parseInt(limit),
-            orderBy: { createdAt: 'desc' }
+            orderBy: { borrowedAt: 'desc' }
           }),
           prisma.borrowedRecord.count({ where: { userId } })
         ]);
