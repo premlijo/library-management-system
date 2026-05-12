@@ -247,7 +247,7 @@ router.get('/dashboard', auth, adminAuth, async (req, res) => {
       prisma.borrowedRecord.findMany({
         take: 5,
         orderBy: [
-          { borrowedAt: { sort: 'desc', nulls: 'last' } },
+          { borrowedAt: 'desc' },
           { createdAt: 'desc' }
         ],
         include: {
@@ -363,7 +363,7 @@ router.get('/borrows', auth, adminAuth, async (req, res) => {
           }
         },
         orderBy: [
-          { borrowedAt: { sort: 'desc', nulls: 'last' } },
+          { borrowedAt: 'desc' },
           { createdAt: 'desc' }
         ]
       }),
