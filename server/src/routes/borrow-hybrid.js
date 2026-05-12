@@ -142,6 +142,7 @@ router.post('/borrow/:bookId', auth, async (req, res) => {
           data: {
             userId,
             bookId: parseInt(bookId),
+            borrowedAt: new Date(),
             dueDate,
             status: 'BORROWED'
           },
