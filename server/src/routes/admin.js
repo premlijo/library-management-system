@@ -246,7 +246,10 @@ router.get('/dashboard', auth, adminAuth, async (req, res) => {
       }),
       prisma.borrowedRecord.findMany({
         take: 5,
-        orderBy: { borrowedAt: 'desc' },
+        orderBy: [
+          { borrowedAt: { sort: 'desc', nulls: 'last' } },
+          { createdAt: 'desc' }
+        ],
         include: {
           user: {
             select: { id: true, name: true, email: true }
