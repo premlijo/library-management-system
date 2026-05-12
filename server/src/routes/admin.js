@@ -330,6 +330,20 @@ router.put('/users/:id/reset-password', auth, adminAuth, async (req, res) => {
   }
 });
 
+// Test endpoint for admin routes
+router.get('/test', auth, adminAuth, async (req, res) => {
+  try {
+    res.json({ 
+      message: 'Admin routes working',
+      user: req.user,
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error('Admin test error:', error);
+    res.status(500).json({ message: 'Admin test failed' });
+  }
+});
+
 // Get all borrows (Admin only)
 router.get('/borrows', auth, adminAuth, async (req, res) => {
   try {
