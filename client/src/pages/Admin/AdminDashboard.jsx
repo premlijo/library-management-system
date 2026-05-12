@@ -42,7 +42,10 @@ const AdminDashboard = () => {
     }
 
     try {
-      const response = await fetch('http://localhost:5001/api/books/fix-availability', {
+      const apiURL = process.env.NODE_ENV === 'production' 
+        ? '/api/books/fix-availability' 
+        : 'http://localhost:5001/api/books/fix-availability';
+      const response = await fetch(apiURL, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('token')}`,
