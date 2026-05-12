@@ -333,6 +333,11 @@ router.put('/users/:id/reset-password', auth, adminAuth, async (req, res) => {
 // Get all borrows (Admin only)
 router.get('/borrows', auth, adminAuth, async (req, res) => {
   try {
+    console.log('Admin borrows request:', {
+      query: req.query,
+      user: req.user
+    });
+
     const { page = 1, limit = 10, search, status } = req.query;
     const skip = (page - 1) * limit;
 
@@ -348,6 +353,8 @@ router.get('/borrows', auth, adminAuth, async (req, res) => {
     if (status) {
       where.status = status.toUpperCase();
     }
+
+    console.log('Admin borrows query params:', { page, limit, search, status, where });
 
     const [borrows, total] = await Promise.all([
       prisma.borrowedRecord.findMany({
@@ -370,6 +377,8 @@ router.get('/borrows', auth, adminAuth, async (req, res) => {
       prisma.borrowedRecord.count({ where })
     ]);
 
+    console.log('Admin borrows result:', { borrowsCount: borrows.length, total });
+
     res.json({
       borrows,
       pagination: {
@@ -381,7 +390,11 @@ router.get('/borrows', auth, adminAuth, async (req, res) => {
     });
   } catch (error) {
     console.error('Admin borrows error:', error);
-    res.status(500).json({ message: 'Failed to fetch borrows' });
+    console.error('Error stack:', error.stack);
+    res.status(500).json({ 
+      message: 'Failed to fetch borrows',
+      error: process.env.NODE_ENV === 'development' ? error.message : 'Internal Server Error'
+    });
   }
 });
 
