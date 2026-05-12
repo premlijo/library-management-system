@@ -297,4 +297,61 @@ router.post('/:id/return', auth, async (req, res) => {
   }
 });
 
+// Extend due date for a borrowed book
+router.put('/extend/:id', auth, async (req, res) => {
+  try {
+    const userId = req.user.userId;
+    const { id } = req.params;
+    
+    if (prisma) {
+      try {
+        const borrow = await prisma.borrowedRecord.findFirst({
+          where: { id: parseInt(id), userId, status: 'BORROWED' }
+        });
+        
+        if (!borrow) {
+          return res.status(404).json({ message: 'Borrow record not found' });
+        }
+        
+        // Extend due date by 7 days
+        const newDueDate = new Date(borrow.dueDate);
+        newDueDate.setDate(newDueDate.getDate() + 7);
+        
+        const updated = await prisma.borrowedRecord.update({
+          where: { id: parseInt(id) },
+          data: { dueDate: newDueDate }
+        });
+        
+        return res.json({ 
+          message: 'Due date extended successfully', 
+          borrowRecord: updated,
+          newDueDate: newDueDate
+        });
+      } catch (dbError) {
+        console.log('Database error extending due date, using mock:', dbError.message);
+      }
+    }
+    
+    // Mock fallback
+    const borrowIndex = mockBorrowRecords.findIndex(r => r.id === parseInt(id) && r.userId === userId && r.status === 'BORROWED');
+    if (borrowIndex === -1) {
+      return res.status(404).json({ message: 'Borrow record not found' });
+    }
+    
+    const borrow = mockBorrowRecords[borrowIndex];
+    const newDueDate = new Date(borrow.dueDate);
+    newDueDate.setDate(newDueDate.getDate() + 7);
+    borrow.dueDate = newDueDate.toISOString();
+    
+    res.json({ 
+      message: 'Due date extended successfully', 
+      borrowRecord: borrow,
+      newDueDate: newDueDate
+    });
+  } catch (error) {
+    console.error('Extend due date error:', error);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
 module.exports = router;
