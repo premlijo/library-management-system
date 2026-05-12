@@ -3,12 +3,12 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { 
   Card, 
-  Button, 
-  Spinner, 
-  Alert, 
+  Row, 
+  Col, 
   Badge,
-  Row,
-  Col
+  Button,
+  Spinner, 
+  Alert
 } from 'react-bootstrap';
 import { fetchBookById, borrowBook } from '../store/slices/booksSlice';
 
