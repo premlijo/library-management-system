@@ -195,7 +195,58 @@ router.post('/borrow/:bookId', auth, async (req, res) => {
   }
 });
 
-// Return a book
+// Return a book (alternative route for frontend compatibility)
+router.post('/return/:id', auth, async (req, res) => {
+  try {
+    const userId = req.user.userId;
+    const { id } = req.params;
+    
+    if (prisma) {
+      try {
+        const borrow = await prisma.borrowedRecord.findFirst({
+          where: { id: parseInt(id), userId, status: 'BORROWED' }
+        });
+        
+        if (!borrow) {
+          return res.status(404).json({ message: 'Borrow record not found' });
+        }
+        
+        // Update borrow record
+        const updated = await prisma.borrowedRecord.update({
+          where: { id: parseInt(id) },
+          data: { status: 'RETURNED', returnedAt: new Date() }
+        });
+        
+        // Update book availability
+        await prisma.book.update({
+          where: { id: borrow.bookId },
+          data: { availableCopies: { increment: 1 } }
+        });
+        
+        return res.json({ message: 'Book returned successfully', borrowRecord: updated });
+      } catch (dbError) {
+        console.log('Database error returning book, using mock:', dbError.message);
+      }
+    }
+    
+    // Mock fallback
+    const borrowIndex = mockBorrowRecords.findIndex(r => r.id === parseInt(id) && r.userId === userId && r.status === 'BORROWED');
+    if (borrowIndex === -1) {
+      return res.status(404).json({ message: 'Borrow record not found' });
+    }
+    
+    mockBorrowRecords[borrowIndex].status = 'RETURNED';
+    mockBorrowRecords[borrowIndex].returnDate = new Date().toISOString();
+    updateBookAvailability(mockBorrowRecords[borrowIndex].bookId, 1);
+    
+    res.json({ message: 'Book returned successfully', borrowRecord: mockBorrowRecords[borrowIndex] });
+  } catch (error) {
+    console.error('Return book error:', error);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// Return a book (original route)
 router.post('/:id/return', auth, async (req, res) => {
   try {
     const userId = req.user.userId;
