@@ -126,7 +126,7 @@ const authSlice = createSlice({
       .addCase(loadUser.fulfilled, (state, action) => {
         state.loading = false;
         state.user = action.payload;
-        state.isAuthenticated = true;
+        state.isAuthenticated = !!action.payload; // Only true if user data exists
         state.error = null;
       })
       .addCase(loadUser.rejected, (state, action) => {
