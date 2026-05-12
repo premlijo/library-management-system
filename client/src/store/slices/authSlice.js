@@ -48,7 +48,8 @@ export const loadUser = createAsyncThunk(
         const response = await api.get('/auth/me');
         return response.data.user;
       }
-      return rejectWithValue('No token found');
+      // No token found - just return null, don't show error
+      return null;
     } catch (error) {
       localStorage.removeItem('token');
       return rejectWithValue('Token invalid');
